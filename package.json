@@ -19,7 +19,9 @@
     "build": "rollup -c",
     "pretest": "npm run build",
     "test": "mocha",
-    "test-markup": "npm test"
+    "test-markup": "npm test",
+    "test:dist": "mocha",
+    "prepack": "npm test"
   },
   "repository": {
     "type": "git",
@@ -44,6 +46,7 @@
     "highlight.js": "^11.11.1",
     "mocha": "^11.2.2",
     "rollup": "^4.0.2",
-    "should": "^13.2.3"
+    "should": "^13.2.3",
+    "terser": "^5.51.4"
   }
 }

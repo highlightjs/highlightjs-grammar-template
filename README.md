@@ -78,7 +78,7 @@ node tools/build.js -t cdn
 
 Commit the generated `dist/` files.
 
-In this repo, `npm test` / `npm run test-markup` installs highlight.js from npm, builds the ESM bundle, and runs markup fixtures against `dist/example.es.js`.
+In the grammar repo, run `npm ci` once, then `npm test` to rebuild and run the markup fixtures against all five outputs. `npm pack` also runs these checks before creating the tarball.
 
 Self-contained ESM build (no highlight.js checkout):
 
@@ -86,7 +86,7 @@ Self-contained ESM build (no highlight.js checkout):
 npm run build
 ```
 
-That writes `dist/example.es.js`, `dist/example.cjs`, and the CDN build `dist/example.js` (`hljs.registerLanguage` at the bottom). Commit them.
+This writes the ESM builds (`dist/example.es.js`, `dist/example.es.min.js`), CommonJS (`dist/example.cjs`), and self-registering browser scripts (`dist/example.js`, `dist/example.min.js`). Commit these standalone outputs. The optional core compiler above can produce different minified bytes; run `npm run test:dist` to test those files without rebuilding them.
 
 ## License
 
