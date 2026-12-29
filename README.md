@@ -2,91 +2,86 @@
 
 Starter repository for a third-party [highlight.js](https://highlightjs.org/) grammar.
 
-Rename `example` (file, folder, `package.json` `name` / `main`, and `registerLanguage` id) to your grammar.
+Rename `example` everywhere: the file in `src/languages/`, the test folder,
+`src/cjs-entry.js`, `rollup.config.mjs`, `test/markup.js`, and `package.json`.
 
 ## Usage
 
-Simply include the Highlight.js library in your webpage or Node app, then load this module.
+The ES modules are the canonical build. The CJS files are an optional extra for
+Highlight.js v11. Install the package from npm, or copy the files you need from
+`dist/` into your project. See the
+[language contribution guide](https://highlightjs.readthedocs.io/en/latest/language-contribution.html).
 
-### Static website or simple usage
+| File | Format | Use |
+|---|---|---|
+| `dist/example.js`, `dist/example.min.js` | ES module | default export is the grammar; you register it |
+| `dist/example.cjs`, `dist/example.min.cjs` | CommonJS | v11: registers itself on the global `hljs` |
 
-Simply load the module after loading Highlight.js.  You'll use the minified version found in the `dist` directory.  This module is just a CDN build of the grammar, so it will register itself as the Javascript is loaded.
+### ES modules
+
+With npm:
+
+```javascript
+import hljs from 'highlight.js';
+import example from 'highlightjs-your-grammar';
+
+hljs.registerLanguage('example', example);
+```
+
+In the browser, with files copied into your project:
 
 ```html
-<script type="text/javascript" src="/path/to/highlight.min.js"></script>
-<script type="text/javascript" src="/path/to/example.js"></script>
-<script type="text/javascript">
+<script type="module">
+  import hljs from '/assets/highlight.min.js';
+  import example from '/assets/example.min.js';
+
+  hljs.registerLanguage('example', example);
   hljs.highlightAll();
 </script>
 ```
 
-### Using directly from the UNPKG CDN
+### Highlight.js v11 (CJS)
+
+The CJS files register the grammar as soon as they load, and export nothing.
+The global `hljs` must exist first.
+
+With script tags, copy `dist/example.min.cjs` into your project. Your server must
+send `.cjs` files as JavaScript; some do not by default.
 
 ```html
-<script type="text/javascript"
-  src="https://unpkg.com/highlightjs-your-grammar/dist/example.min.js"></script>
+<script src="/assets/highlight.min.js"></script>
+<script src="/assets/example.min.cjs"></script>
+<script>hljs.highlightAll();</script>
 ```
 
-- More info: <https://unpkg.com>
-
-### With Node or another build system
-
-If you're using Node / Webpack / Rollup / Browserify, etc, simply load the grammar module, then register it with Highlight.js.
-
-CommonJS (Highlight.js v11):
+With `require()`:
 
 ```javascript
-var hljs = require('highlight.js');
-var hljsExample = require('highlightjs-grammar-template');
-
-hljs.registerLanguage("example", hljsExample);
-hljs.highlightAll();
+globalThis.hljs = require('highlight.js');
+require('highlightjs-your-grammar');
 ```
 
-ESM:
-
-```javascript
-import hljs from 'highlight.js';
-import hljsExample from 'highlightjs-grammar-template';
-
-hljs.registerLanguage("example", hljsExample);
-hljs.highlightAll();
-```
+`hljs.registerLanguage('example', require('highlightjs-your-grammar'))` does not work, because
+`require()` returns `{}`.
 
 ## Develop
 
-Clone [highlight.js](https://github.com/highlightjs/highlight.js) and clone this repo into `extra/`:
-
 ```bash
-git clone https://github.com/highlightjs/highlight.js.git
-cd highlight.js
-git clone https://github.com/highlightjs/highlightjs-grammar-template.git extra/highlightjs-grammar-template
 npm install
+npm test        # builds dist/, then runs the markup tests against every file
+npm run build   # builds dist/ only
 ```
 
-Markup tests for extras:
+Commit `dist/` with your source.
 
-```bash
-ONLY_EXTRA=true npm run test-markup
-```
+### v11 support is optional
 
-CDN file (`dist/example.min.js`):
+Your grammar does not have to support Highlight.js v11. The minimum is
+`dist/example.js` and `dist/example.min.js`. To drop v11:
 
-```bash
-node tools/build.js -t cdn
-```
-
-Commit the generated `dist/` files.
-
-In this repo, `npm test` / `npm run test-markup` installs highlight.js from npm, builds the ESM bundle, and runs markup fixtures against `dist/example.es.js`.
-
-Self-contained ESM build (no highlight.js checkout):
-
-```bash
-npm run build
-```
-
-That writes `dist/example.es.js`, `dist/example.cjs`, and the CDN build `dist/example.js` (`hljs.registerLanguage` at the bottom). Commit them.
+1. Delete `src/cjs-entry.js`, its entry in `rollup.config.mjs`, and the two `.cjs` files.
+2. In `package.json`, remove the `require` export and point `main` at `dist/example.js`.
+3. Remove the v11 section above from this README.
 
 ## License
 

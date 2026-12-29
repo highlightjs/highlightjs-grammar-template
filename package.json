@@ -4,22 +4,25 @@
   "description": "Starter template for third-party highlight.js grammars",
   "type": "module",
   "main": "dist/example.cjs",
-  "module": "dist/example.es.js",
+  "module": "dist/example.js",
   "exports": {
     ".": {
-      "import": "./dist/example.es.js",
+      "import": "./dist/example.js",
       "require": "./dist/example.cjs"
-    }
+    },
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
   },
   "files": [
     "src",
     "dist"
   ],
   "scripts": {
-    "build": "rollup -c",
+    "build": "rollup -c && rollup -c --environment MINIFY:1",
     "pretest": "npm run build",
     "test": "mocha",
-    "test-markup": "npm test"
+    "test-markup": "npm test",
+    "prepack": "npm test"
   },
   "repository": {
     "type": "git",
@@ -37,9 +40,10 @@
   },
   "homepage": "https://github.com/highlightjs/highlightjs-grammar-template",
   "peerDependencies": {
-    "highlight.js": "^11.11.0"
+    "highlight.js": "^11.11.0 || >=12.0.0-beta.1"
   },
   "devDependencies": {
+    "@rollup/plugin-terser": "^1.1.0",
     "glob": "^11.0.0",
     "highlight.js": "^11.11.1",
     "mocha": "^11.2.2",
