@@ -1,4 +1,4 @@
-/*! `example` grammar built and tested with Highlight.js 11.12.0 */
+/*! `example` grammar for Highlight.js */
 
 'use strict';
 
@@ -8,7 +8,7 @@ Description: Replace this stub with your grammar.
 Category: misc
 */
 
-function example(hljs) {
+function grammar(hljs) {
   return {
     name: 'Example',
     aliases: [ 'example' ],
@@ -26,4 +26,6 @@ function example(hljs) {
   };
 }
 
-module.exports = example;
+// Optional Highlight.js v11 support: register on the host's global `hljs`
+// and export nothing.
+hljs.registerLanguage('example', grammar);
